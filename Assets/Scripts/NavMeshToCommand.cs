@@ -94,16 +94,25 @@ public class NavMeshToCommand : MonoBehaviour
         lastSendTime = Time.time;
     }
 
+    const int MotorRight = 0;
+    const int MotorLeft = 1;
+    const int MotorBoth = 2;
+
     void SendMove(bool rightBackward, bool leftBackward)
     {
-        Send(new JObject { ["task"] = 52, ["isRightMotor"] = true, ["backward"] = rightBackward });
-        Send(new JObject { ["task"] = 52, ["isRightMotor"] = false, ["backward"] = leftBackward });
+        if (rightBackward == leftBackward)
+        {
+            Send(new JObject { ["task"] = 52, ["motor"] = MotorBoth, ["backward"] = rightBackward });
+            return;
+        }
+
+        Send(new JObject { ["task"] = 52, ["motor"] = MotorRight, ["backward"] = rightBackward });
+        Send(new JObject { ["task"] = 52, ["motor"] = MotorLeft, ["backward"] = leftBackward });
     }
 
     void SendBoth(int task)
     {
-        Send(new JObject { ["task"] = task, ["isRightMotor"] = true });
-        Send(new JObject { ["task"] = task, ["isRightMotor"] = false });
+        Send(new JObject { ["task"] = task, ["motor"] = MotorBoth });
     }
 
     void SendMovement(CommandToSend cmd)
